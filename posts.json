@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "编程模型.md",
+    "slug": "programming-model",
+    "date": "2026-12-14",
+    "category": "GPGPU",
+    "description": "从数组里的第 997 号元素出发，看看 CUDA 怎样把一个循环分给不同的线程，最后又怎样把一行乘加编译成 GPU 指令。"
+  }
+]

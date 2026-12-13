@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.vitepress/dist/
+.vitepress/cache/
+.vitepress/.temp/
+zhihu/
+.env*
+*.log
+# Keep personal planning files and unfinished drafts local.
+README.md
+ROADMAP.md
+发布说明.md
+drafts/
