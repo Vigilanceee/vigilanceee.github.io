@@ -29,7 +29,7 @@ export default defineConfig({
     articles, logo:'/mark.svg',siteTitle:'Vigilanceee',
     nav:[{text:'文章',link:'/',activeMatch:'^/(index(\\.html)?)?$'},{text:'分类',link:'/categories.html'}],
     socialLinks:[{icon:'github',link:'https://github.com/Vigilanceee',ariaLabel:'GitHub 主页'}],
-    sidebar:false, outline:{level:2,label:'文章目录'}, returnToTopLabel:'返回顶部',
+    sidebar:false, outline:{level:[2,3],label:'文章目录'}, returnToTopLabel:'返回顶部',
     lightModeSwitchTitle:'切换到浅色',darkModeSwitchTitle:'切换到深色',darkModeSwitchLabel:'外观',
     sidebarMenuLabel:'目录',skipToContentLabel:'跳到正文',docFooter:{prev:'上一篇',next:'下一篇'},
     search:{provider:'local',options:{translations:{button:{buttonText:'搜索',buttonAriaLabel:'搜索文章'},

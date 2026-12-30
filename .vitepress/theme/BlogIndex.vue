@@ -2,8 +2,9 @@
 import {useData} from 'vitepress'
 import {computed} from 'vue'
 import warp from '../../images/programming-model/warp.png'
+import simt from '../../images/simt-core/01-one-loop.png'
 defineProps({categories:Boolean})
-const covers = { 'programming-model':warp }
+const covers = { 'programming-model': warp, 'simt-core': simt }
 const {theme} = useData()
 const list = computed(()=>theme.value.articles)
 const first = computed(()=>list.value[0])
@@ -41,8 +42,8 @@ const grouped = computed(()=> [...new Set(list.value.map(p=>p.category))].map(ca
         <ol>
           <li v-for="(s,index) of first.sections" :key="s.anchor">
             <a :href="first.url+'#'+s.anchor">
-              <span class="ordinal">{{String(index+1).padStart(2,'0')}}</span>
-              <span>{{ s.name.replace(/^\d+\.\s+/,'') }}</span>
+              <span class="ordinal">{{ String(s.number ?? index + 1).padStart(2, '0') }}</span>
+              <span>{{ s.label }}</span>
             </a>
           </li>
         </ol>

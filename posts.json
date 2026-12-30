@@ -1,5 +1,12 @@
 [
   {
+    "filename": "SIMT 核心与单循环近似.md",
+    "slug": "simt-core",
+    "date": "2026-12-30",
+    "category": "GPGPU",
+    "description": "从一次取指看 SIMT 核心如何执行，用四个线程说明分支掩码与汇合，再看 warp 如何轮流发射来隐藏访存延迟。"
+  },
+  {
     "filename": "编程模型.md",
     "slug": "programming-model",
     "date": "2026-12-14",

@@ -7,7 +7,8 @@ const md = new MarkdownIt()
 const posts = JSON.parse(readFileSync(resolve(root, 'posts.json'), 'utf8'))
 const used = new Set(['categories', 'index', '404'])
 export const anchor = text => text.trim().toLowerCase()
-  .replace(/^(\d+)\.\s+.+$/, 'section-$1').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-|-$/g, '')
+  .replace(/^(\d+(?:\.\d+)*)\.?\s+.+$/, (_, number) => 'section-' + number.replaceAll('.', '-'))
+  .replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-|-$/g, '')
 
 export const articles = posts.map(post => {
   const {slug, filename, date, category} = post
@@ -20,7 +21,12 @@ export const articles = posts.map(post => {
   const headings = level => tokens.flatMap((t, i) => t.type === 'heading_open' && t.tag === level ? [tokens[i+1].content] : [])
   const [title,...others] = headings('h1')
   if (!title || others.length) throw Error(filename + ' 应当恰好有一个一级标题')
-  const sections = headings('h2').map(name=>({name, anchor:anchor(name)}))
+  const sections = tokens.flatMap((token, index) => {
+    if (token.type !== 'heading_open' || !['h2', 'h3'].includes(token.tag)) return []
+    const name = tokens[index + 1].content
+    const numbered = name.match(/^(\d+(?:\.\d+)*)\.?\s+(.+)$/)
+    return [{ name, anchor: anchor(name), number: numbered?.[1], label: numbered?.[2] ?? name }]
+  })
   if (new Set(sections.map(s=>s.anchor)).size !== sections.length) throw Error(filename+' 的章节锚点重复')
   return {...post, title, sections, url: '/'+slug+'.html'}
 }).sort((a,b) => b.date.localeCompare(a.date))
