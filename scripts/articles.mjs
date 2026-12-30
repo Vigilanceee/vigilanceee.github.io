@@ -18,6 +18,11 @@ export const articles = posts.map(post => {
   used.add(filename); used.add(slug)
   const source = readFileSync(resolve(root, filename), 'utf8')
   const tokens = md.parse(source, {})
+  const cover = tokens
+    .flatMap(token => token.children ?? [])
+    .filter(token => token.type === 'image')
+    .map(token => token.attrGet('src'))
+    .find(src => src?.startsWith('images/'))
   const headings = level => tokens.flatMap((t, i) => t.type === 'heading_open' && t.tag === level ? [tokens[i+1].content] : [])
   const [title,...others] = headings('h1')
   if (!title || others.length) throw Error(filename + ' 应当恰好有一个一级标题')
@@ -28,5 +33,5 @@ export const articles = posts.map(post => {
     return [{ name, anchor: anchor(name), number: numbered?.[1], label: numbered?.[2] ?? name }]
   })
   if (new Set(sections.map(s=>s.anchor)).size !== sections.length) throw Error(filename+' 的章节锚点重复')
-  return {...post, title, sections, url: '/'+slug+'.html'}
+  return {...post, title, sections, cover: cover ? decodeURI(cover) : undefined, url: '/'+slug+'.html'}
 }).sort((a,b) => b.date.localeCompare(a.date))

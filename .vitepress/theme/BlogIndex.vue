@@ -1,15 +1,23 @@
 <script setup>
-import {useData} from 'vitepress'
-import {computed} from 'vue'
-import warp from '../../images/programming-model/warp.png'
-import simt from '../../images/simt-core/01-one-loop.png'
-defineProps({categories:Boolean})
-const covers = { 'programming-model': warp, 'simt-core': simt }
-const {theme} = useData()
-const list = computed(()=>theme.value.articles)
-const first = computed(()=>list.value[0])
-const grouped = computed(()=> [...new Set(list.value.map(p=>p.category))].map(category=>({
-  category,items:list.value.filter(p=>p.category===category)
+import { useData } from 'vitepress'
+import { computed } from 'vue'
+
+defineProps({ categories: Boolean })
+
+const covers = import.meta.glob('../../images/**/*.{png,jpg,jpeg,webp,svg,avif}', {
+  eager: true,
+  import: 'default',
+  query: '?url'
+})
+const { theme } = useData()
+const list = computed(() => theme.value.articles)
+const cards = computed(() => list.value.map(post => ({
+  ...post,
+  coverUrl: covers['../../' + post.cover]
+})))
+const grouped = computed(() => [...new Set(list.value.map(post => post.category))].map(category => ({
+  category,
+  items: list.value.filter(post => post.category === category)
 })))
 </script>
 
@@ -24,36 +32,22 @@ const grouped = computed(()=> [...new Set(list.value.map(p=>p.category))].map(ca
         </a>
       </section>
     </template>
-    <template v-else-if="first">
-      <div class="feature" :class="{'has-cover':covers[first.slug]}">
-        <div class="lead-text">
+    <template v-else>
+      <h1 class="catalog-title">所有文章</h1>
+      <div v-if="cards.length" class="post-grid">
+        <article v-for="post in cards" :key="post.slug" class="post-card">
           <div class="byline">
-            <a :href="'/categories.html#'+encodeURIComponent(first.category)">{{ first.category }}</a>
-            <time :datetime="first.date">{{first.date}}</time>
+            <a :href="'/categories.html#' + encodeURIComponent(post.category)">{{ post.category }}</a>
+            <time :datetime="post.date">{{ post.date }}</time>
           </div>
-          <h1><a :href="first.url">{{first.title}}</a></h1>
-          <p v-if="first.description">{{first.description}}</p>
-          <a :href="first.url" class="continue">阅读全文 <span aria-hidden="true">↗</span></a>
-        </div>
-        <a v-if="covers[first.slug]" :href="first.url" tabindex="-1" aria-hidden="true" class="cover"><img :src="covers[first.slug]" alt=""/></a>
+          <h2><a :href="post.url">{{ post.title }}</a></h2>
+          <p v-if="post.description">{{ post.description }}</p>
+          <div v-if="post.coverUrl" class="post-cover">
+            <img :src="post.coverUrl" alt="" loading="lazy">
+          </div>
+        </article>
       </div>
-      <section v-if="first.sections.length" class="contents">
-        <h2>本篇目录</h2>
-        <ol>
-          <li v-for="(s,index) of first.sections" :key="s.anchor">
-            <a :href="first.url+'#'+s.anchor">
-              <span class="ordinal">{{ String(s.number ?? index + 1).padStart(2, '0') }}</span>
-              <span>{{ s.label }}</span>
-            </a>
-          </li>
-        </ol>
-      </section>
-      <section v-if="list.length>1" class="archive">
-        <h2>往期文章</h2>
-        <a v-for="post in list.slice(1)" :key="post.slug" :href="post.url" class="entry">
-          <span>{{ post.title }}</span><time :datetime="post.date">{{ post.date }}</time>
-        </a>
-      </section>
+      <p v-else class="empty-journal">还没有发布文章。</p>
     </template>
   </main>
 </template>
